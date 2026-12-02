@@ -1,0 +1,88 @@
+# ============================================================================
+# PortoFST — .gitignore
+# Berkas seed database/student_portfolio.sql dan uploads/contoh/ TETAP di-commit
+# agar aplikasi langsung dapat dijalankan setelah clone.
+# ============================================================================
+
+# --- Sistem operasi ---
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# --- Editor / IDE ---
+.vscode/
+.idea/
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+.project
+.settings/
+*.swp
+*.swo
+*~
+
+# --- Lingkungan & rahasia lokal ---
+.env
+.env.*
+!.env.example
+config/database.local.php
+config/app.local.php
+*.pem
+*.key
+*.p12
+*.pfx
+.htpasswd
+/auth.json
+
+# --- Log dan berkas sementara ---
+*.log
+logs/
+error_log
+php_errors.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+.cache/
+.phpunit.result.cache
+.phpunit.cache/
+.php-cs-fixer.cache
+.phpcs-cache
+coverage/
+
+# --- Dependensi / build (jika ditambahkan di kemudian hari) ---
+/vendor/
+/node_modules/
+/composer.phar
+/dist/
+/build/
+
+# --- Unggahan pengguna ---
+# Folder tetap ada di repository melalui index.html penjaga.
+# Jangan commit foto/dokumen asli milik pengguna.
+/uploads/profil/*
+!/uploads/profil/index.html
+/uploads/bukti/*
+!/uploads/bukti/index.html
+/uploads/foto/*
+!/uploads/foto/index.html
+/uploads/sertifikat/*
+!/uploads/sertifikat/index.html
+
+# --- Cadangan database lokal ---
+# Seed utama database/student_portfolio.sql tetap dilacak.
+/database/*.local.sql
+/database/backup*.sql
+/database/dump*.sql
+/database/*.bak
+
+# --- Berkas bantu pengujian lokal ---
+/tests/tmp/
+/storage/

@@ -1,0 +1,41 @@
+# ============================================================================
+# PortoFST — .gitattributes
+# Menjaga line ending konsisten dan mencegah berkas biner (PDF/gambar)
+# rusak akibat konversi CRLF/LF saat checkout di Windows.
+# ============================================================================
+
+# Deteksi otomatis untuk berkas teks.
+* text=auto
+
+# Kode sumber dan dokumentasi memakai LF.
+*.php text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.sql text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.htaccess text eol=lf
+
+# Skrip Windows (jika ditambahkan) memakai CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Berkas biner: jangan lakukan konversi line ending.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.svg text eol=lf
+*.pdf binary
+*.zip binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
