@@ -1,0 +1,36 @@
+# ============================================================================
+# PortoFST — image PHP 8.4 + FrankenPHP/Caddy untuk Vercel Container
+# Build lokal:
+#   docker build -f Dockerfile.vercel -t portofst-vercel .
+# ============================================================================
+FROM dunglas/frankenphp:1-php8.4-bookworm AS base
+
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && install-php-extensions pdo_mysql curl
+
+WORKDIR /app
+
+FROM base AS runtime
+
+# Salin aplikasi dan konfigurasi server.
+COPY . /app
+COPY Caddyfile /etc/caddy/Caddyfile
+COPY docker/php.ini "$PHP_INI_DIR/conf.d/99-portofst.ini"
+
+# Folder unggahan lokal tetap tersedia untuk pengujian Docker.
+# Di Vercel, file baru disimpan ke Vercel Blob, bukan ke filesystem container.
+RUN mkdir -p /app/uploads/profil /app/uploads/bukti /app/uploads/foto /app/uploads/sertifikat \
+    && chown -R www-data:www-data /app/uploads
+
+ENV PORT=80 \
+    APP_ENV=production \
+    APP_DEBUG=0 \
+    APP_TIMEZONE=Asia/Jakarta \
+    SESSION_DRIVER=database \
+    SESSION_SECURE_COOKIE=1 \
+    UPLOAD_MAX_DOCUMENT_MB=4 \
+    UPLOAD_MAX_PHOTO_MB=2
+
+EXPOSE 80
+
+CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]

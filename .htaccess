@@ -16,16 +16,16 @@ AddDefaultCharset UTF-8
     RewriteEngine On
 
     # Blokir akses langsung ke direktori internal aplikasi.
-    RewriteRule ^(config|includes|database|lang)(/|$) - [F,L]
+    RewriteRule ^(config|includes|database|lang|docs|deploy|docker)(/|$) - [F,L]
 
-    # Blokir berkas dokumentasi dan dump database.
-    RewriteRule ^(README\.md|database/.*\.sql)$ - [F,L]
+    # Blokir berkas dokumentasi, konfigurasi deploy, dan dump database.
+    RewriteRule ^(README\.md|Dockerfile(\..*)?|Caddyfile|vercel\.json|database/.*\.sql)$ - [F,L]
 
     # Blokir dotfiles (mis. .env, .git).
     RewriteRule (^|/)\. - [F,L]
 </IfModule>
 
-<FilesMatch "^(README\.md|\.env|\.git.*|composer\.(json|lock))$">
+<FilesMatch "^(README\.md|Dockerfile(\..*)?|Caddyfile|vercel\.json|\.env|\.git.*|composer\.(json|lock))$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>

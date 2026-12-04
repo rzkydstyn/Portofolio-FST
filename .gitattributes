@@ -17,6 +17,13 @@
 *.sql text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+*.ini text eol=lf
+Dockerfile text eol=lf
+Dockerfile.* text eol=lf
+Containerfile text eol=lf
+Containerfile.* text eol=lf
+Caddyfile text eol=lf
+*.example text eol=lf
 .gitignore text eol=lf
 .gitattributes text eol=lf
 .htaccess text eol=lf

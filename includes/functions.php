@@ -27,7 +27,12 @@ function upload_url(?string $relativePath): ?string
         return null;
     }
 
-    return url(ltrim(str_replace('\\', '/', $relativePath), '/'));
+    $normalized = str_replace('\\', '/', $relativePath);
+    if (preg_match('~^https?://~i', $normalized)) {
+        return $normalized;
+    }
+
+    return url(ltrim($normalized, '/'));
 }
 
 function upload_absolute_path(?string $relativePath): ?string
@@ -37,6 +42,10 @@ function upload_absolute_path(?string $relativePath): ?string
     }
 
     $normalized = ltrim(str_replace('\\', '/', $relativePath), '/');
+    if (preg_match('~^https?://~i', $normalized)) {
+        return null;
+    }
+
     if (!str_starts_with($normalized, 'uploads/') || str_contains($normalized, '../')) {
         return null;
     }
@@ -46,6 +55,14 @@ function upload_absolute_path(?string $relativePath): ?string
 
 function upload_exists(?string $relativePath): bool
 {
+    if (!$relativePath) {
+        return false;
+    }
+
+    if (preg_match('~^https?://~i', str_replace('\\', '/', $relativePath))) {
+        return true;
+    }
+
     $absolute = upload_absolute_path($relativePath);
     return $absolute !== null && is_file($absolute);
 }
@@ -447,6 +464,7 @@ function is_image_path(?string $path): bool
         return false;
     }
 
+    $path = parse_url($path, PHP_URL_PATH) ?: $path;
     $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
     return in_array($extension, ['jpg', 'jpeg', 'png'], true);
 }

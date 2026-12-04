@@ -167,8 +167,15 @@ Catatan: mengubah prestasi yang sudah **Terverifikasi** akan mengembalikan statu
 student-portfolio/
 ├── index.php                  # Beranda publik
 ├── portfolio.php              # Wrapper portofolio publik ?nim=...
+├── health.php                 # Health check deployment
+├── Dockerfile.vercel          # Image PHP + FrankenPHP untuk Vercel
+├── Caddyfile                  # Web server container
+├── vercel.json                # Preset Container Vercel
 ├── .htaccess                  # Proteksi direktori & header keamanan
 ├── README.md
+├── deploy/                    # Contoh environment Vercel
+├── docker/                    # php.ini container
+├── docs/                      # Panduan deploy Vercel
 ├── actions/                   # Handler POST: login, CRUD, verifikasi, ekspor
 ├── admin/                     # Dashboard & modul admin
 │   ├── index.php
@@ -192,7 +199,9 @@ student-portfolio/
 │   ├── app.php
 │   └── database.php
 ├── database/
-│   └── student_portfolio.sql
+│   ├── student_portfolio.sql
+│   ├── vercel_import.sql      # Schema + seed untuk MySQL eksternal
+│   └── migrations/            # Migrasi tabel sessions
 ├── includes/                  # Bootstrap, helper, layout, komponen
 │   ├── bootstrap.php
 │   ├── functions.php
@@ -286,3 +295,31 @@ student-portfolio/
 Proyek ini dibuat untuk kebutuhan akademik Fakultas Sains dan Teknologi. Silakan sesuaikan identitas, kebijakan verifikasi, dan desain sesuai kebutuhan institusi.
 
 Dibangun dengan PHP native, Bootstrap 5, Bootstrap Icons, Chart.js, QRCode.js, dan html2pdf.js.
+
+---
+
+## 11. Deploy ke Vercel (opsional)
+
+Vercel tidak menjalankan PHP secara native. Proyek ini menyertakan jalur **Vercel Container (FrankenPHP + Caddy)** dengan:
+
+- **MySQL eksternal** untuk data dan tabel `sessions`,
+- **Vercel Blob** untuk foto/dokumen unggahan,
+- **session database** agar login tidak hilang saat container restart.
+
+File yang disiapkan: `Dockerfile.vercel`, `Caddyfile`, `vercel.json`, `docker/php.ini`, `database/vercel_import.sql`, `database/migrations/2026_12_02_add_sessions.sql`, `deploy/vercel.env.example`, dan `health.php`.
+
+Panduan langkah demi langkah, daftar environment variable, import database, setup Blob, verifikasi, dan troubleshooting ada di:
+
+```text
+docs/VERCEL_DEPLOY.md
+```
+
+Ringkasan cepat:
+
+1. Buat MySQL eksternal dan impor `database/vercel_import.sql`.
+2. Buat Vercel Blob store dengan akses **public**, hubungkan ke project.
+3. Import repository di Vercel dengan Framework Preset **Container**.
+4. Set `DB_*`, `SESSION_DRIVER=database`, `SESSION_SECURE_COOKIE=1`, `APP_DEBUG=0`, dan `UPLOAD_MAX_DOCUMENT_MB=4`.
+5. Deploy, lalu cek `https://<domain>/health.php`.
+
+> Batas body request Vercel adalah 4,5 MB, sehingga upload dokumen dibatasi 4 MB. Blob bersifat public; jangan unggah dokumen rahasia. Untuk produksi dengan dokumen sensitif, VPS/Railway/Render dengan penyimpanan privat lebih tepat.

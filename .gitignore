@@ -63,6 +63,11 @@ coverage/
 /composer.phar
 /dist/
 /build/
+.vercel/
+
+# --- Konfigurasi deployment lokal ---
+/deploy/vercel.env
+/deploy/*.local.env
 
 # --- Unggahan pengguna ---
 # Folder tetap ada di repository melalui index.html penjaga.

@@ -1,0 +1,40 @@
+# ============================================================================
+# PortoFST — konteks build Docker
+# ============================================================================
+
+.git
+.gitignore
+.gitattributes
+.github
+.vercel
+.vscode
+.idea
+docs
+tests
+deploy
+*.md
+*.log
+.env
+.env.*
+Dockerfile
+Dockerfile.*
+!Dockerfile.vercel
+Caddyfile
+vercel.json
+docker-compose*.yml
+node_modules
+vendor
+
+# Data pengguna tidak ikut image; berkas contoh tetap disertakan.
+uploads/profil/*
+!uploads/profil/index.html
+uploads/bukti/*
+!uploads/bukti/index.html
+uploads/foto/*
+!uploads/foto/index.html
+uploads/sertifikat/*
+!uploads/sertifikat/index.html
+
+# SQL tidak diperlukan saat runtime.
+database/*.sql
+database/migrations

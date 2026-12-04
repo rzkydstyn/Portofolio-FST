@@ -22,6 +22,7 @@ DROP TABLE IF EXISTS `pelatihan`;
 DROP TABLE IF EXISTS `organisasi`;
 DROP TABLE IF EXISTS `prestasi`;
 DROP TABLE IF EXISTS `mahasiswa_profiles`;
+DROP TABLE IF EXISTS `sessions`;
 DROP TABLE IF EXISTS `users`;
 
 -- ----------------------------------------------------------------------------
@@ -182,6 +183,21 @@ CREATE TABLE `activity_logs` (
     KEY `idx_logs_action` (`action`),
     KEY `idx_logs_created` (`created_at`),
     CONSTRAINT `fk_logs_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- sessions (dipakai saat SESSION_DRIVER=database, mis. di Vercel)
+-- ----------------------------------------------------------------------------
+CREATE TABLE `sessions` (
+    `id` VARCHAR(128) NOT NULL,
+    `user_id` INT UNSIGNED NULL DEFAULT NULL,
+    `ip_address` VARCHAR(45) NULL DEFAULT NULL,
+    `user_agent` VARCHAR(255) NULL DEFAULT NULL,
+    `payload` MEDIUMTEXT NOT NULL,
+    `last_activity` INT UNSIGNED NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_sessions_activity` (`last_activity`),
+    KEY `idx_sessions_user` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================

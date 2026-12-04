@@ -5,6 +5,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/blob.php';
+
 function upload_error_key(int $code): string
 {
     return match ($code) {
@@ -75,12 +77,36 @@ function store_uploaded_file(array $file, string $relativeDir, array $allowedExt
         }
     }
 
+    $filename = random_filename($extension);
+    $relativePath = trim($relativeDir, '/') . '/' . $filename;
+
+    if (blob_storage_enabled()) {
+        try {
+            $blobUrl = blob_upload_file($tmpName, $relativePath, $mime);
+
+            return [
+                'success' => true,
+                'path'    => $blobUrl,
+                'error'   => null,
+            ];
+        } catch (Throwable $exception) {
+            error_log('Vercel Blob upload failed: ' . $exception->getMessage());
+
+            return ['success' => false, 'path' => null, 'error' => __('upload.err_write')];
+        }
+    }
+
+    if (blob_storage_required()) {
+        error_log('Upload ditolak: BLOB_READ_WRITE_TOKEN belum diatur di Vercel.');
+
+        return ['success' => false, 'path' => null, 'error' => __('upload.err_write')];
+    }
+
     $absoluteDir = APP_ROOT . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, trim($relativeDir, '/'));
     if (!is_dir($absoluteDir) && !mkdir($absoluteDir, 0775, true) && !is_dir($absoluteDir)) {
         return ['success' => false, 'path' => null, 'error' => __('upload.err_directory')];
     }
 
-    $filename = random_filename($extension);
     $destination = $absoluteDir . DIRECTORY_SEPARATOR . $filename;
 
     if (!move_uploaded_file($tmpName, $destination)) {
@@ -89,7 +115,7 @@ function store_uploaded_file(array $file, string $relativeDir, array $allowedExt
 
     return [
         'success' => true,
-        'path'    => trim($relativeDir, '/') . '/' . $filename,
+        'path'    => $relativePath,
         'error'   => null,
     ];
 }
@@ -101,6 +127,18 @@ function remove_upload_file(?string $relativePath): void
     }
 
     $normalized = ltrim(str_replace('\\', '/', $relativePath), '/');
+
+    if (preg_match('~^https?://~i', $normalized)) {
+        if (blob_storage_enabled()) {
+            try {
+                blob_delete_url($normalized);
+            } catch (Throwable $exception) {
+                error_log('Vercel Blob delete failed: ' . $exception->getMessage());
+            }
+        }
+        return;
+    }
+
     $allowedPrefixes = [
         UPLOAD_PROFILE_DIR . '/',
         UPLOAD_PROOF_DIR . '/',

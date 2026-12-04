@@ -36,7 +36,30 @@ if (PHP_SAPI !== 'cli' && !headers_sent()) {
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
     $secureCookie = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+        || strtolower(trim(explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''))[0])) === 'https'
         || (($_SERVER['SERVER_PORT'] ?? null) === '443');
+
+    $secureCookieEnv = getenv('SESSION_SECURE_COOKIE');
+    if ($secureCookieEnv !== false && trim((string) $secureCookieEnv) !== '') {
+        $secureCookie = filter_var($secureCookieEnv, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    $sessionDriver = strtolower(trim((string) (getenv('SESSION_DRIVER') ?: 'file')));
+    if ($sessionDriver === 'database') {
+        require_once __DIR__ . '/session.php';
+
+        $sessionLifetime = (int) (getenv('SESSION_LIFETIME') ?: 86400);
+        if ($sessionLifetime < 300) {
+            $sessionLifetime = 86400;
+        }
+
+        ini_set('session.gc_maxlifetime', (string) $sessionLifetime);
+        ini_set('session.gc_probability', '1');
+        ini_set('session.gc_divisor', '100');
+
+        $sessionHandler = new PortoFstDatabaseSessionHandler(db(), $sessionLifetime);
+        session_set_save_handler($sessionHandler, true);
+    }
 
     session_name('portofst_session');
     session_set_cookie_params([

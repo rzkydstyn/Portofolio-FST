@@ -1,0 +1,34 @@
+# ============================================================================
+# PortoFST — berkas yang tidak perlu diunggah ke build Vercel
+# ============================================================================
+
+.git
+.gitignore
+.gitattributes
+.github
+.vercel
+.vscode
+.idea
+docs
+tests
+deploy
+*.md
+*.log
+.env
+.env.*
+node_modules
+vendor
+
+# Data pengguna tidak ikut deployment; berkas contoh tetap disertakan.
+uploads/profil/*
+!uploads/profil/index.html
+uploads/bukti/*
+!uploads/bukti/index.html
+uploads/foto/*
+!uploads/foto/index.html
+uploads/sertifikat/*
+!uploads/sertifikat/index.html
+
+# SQL hanya untuk import manual ke database eksternal.
+database/*.sql
+database/migrations

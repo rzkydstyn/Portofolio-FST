@@ -1,0 +1,38 @@
+# ============================================================================
+# PortoFST — Caddy/FrankenPHP untuk Vercel Container
+# Vercel mengarahkan trafik ke port 80 (atau PORT yang diatur di project).
+# ============================================================================
+
+{
+    admin off
+    auto_https off
+}
+
+:{$PORT:80} {
+    root * /app
+    encode zstd gzip
+
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    # Direktori internal dan berkas sensitif tidak boleh diakses langsung.
+    @internal path /config /config/* /includes /includes/* /database /database/* /lang /lang/* /deploy /deploy/* /docker /docker/*
+    respond @internal 404
+
+    @sensitive path /README.md /Dockerfile /Dockerfile.vercel /Caddyfile /vercel.json /composer.json /composer.lock /.dockerignore /.vercelignore
+    respond @sensitive 404
+
+    # Dotfiles seperti .env, .git, dan .htaccess.
+    @dotfiles path_regexp dotfile ^/\..*
+    respond @dotfiles 404
+
+    # Jangan pernah mengeksekusi skrip di folder unggahan.
+    @uploadScript path_regexp uploadScript ^/uploads/.*\.(php|phtml|phar|php[0-9]?)(/.*)?$
+    respond @uploadScript 404
+
+    php_server
+}
